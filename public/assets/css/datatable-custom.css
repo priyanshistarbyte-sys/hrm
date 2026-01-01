@@ -1,0 +1,192 @@
+/* DataTable Custom Styles - Remove Extra Spacing */
+
+/* Reduce table cell padding */
+table.dataTable thead th,
+table.dataTable thead td {
+    padding: 8px 6px !important;
+}
+
+table.dataTable tbody th,
+table.dataTable tbody td {
+    padding: 6px 6px !important;
+}
+
+/* Remove extra margins from wrapper elements */
+.dataTables_wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Reduce spacing in info and pagination */
+.dataTables_wrapper .dataTables_info {
+    padding-top: 0.5em !important;
+    margin: 0 !important;
+}
+
+.dataTables_wrapper .dataTables_paginate {
+    padding-top: 0.5em !important;
+    margin: 0 !important;
+}
+
+/* Reduce button spacing */
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    padding: 0.3em 0.6em !important;
+    margin-left: 1px !important;
+    min-width: 1.2em !important;
+}
+
+/* Reduce length and filter input spacing */
+.dataTables_wrapper .dataTables_length select {
+    padding: 2px 4px !important;
+    margin: 0 !important;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    padding: 4px 6px !important;
+    margin-left: 2px !important;
+}
+
+/* Remove extra spacing from card body containing table */
+.card-body .table-container {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Compact table styling */
+table.dataTable.compact thead th,
+table.dataTable.compact thead td,
+table.dataTable.compact tfoot th,
+table.dataTable.compact tfoot td,
+table.dataTable.compact tbody th,
+table.dataTable.compact tbody td {
+    padding: 4px 6px !important;
+}
+
+/* Reduce DOM element spacing */
+.dataTables_wrapper .d-flex {
+    margin-bottom: 0.5rem !important;
+}
+
+/* Button group spacing */
+.dataTables_wrapper .d-flex .gap-2 {
+    gap: 0.25rem !important;
+}
+
+/* Export buttons spacing */
+.dt-buttons {
+    margin-right: 0.5rem !important;
+}
+
+.dt-buttons .btn {
+    margin-right: 0.25rem !important;
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.875rem !important;
+}
+
+/* Processing indicator */
+div.dataTables_processing {
+    padding: 1px !important;
+}
+
+/* Mobile DataTable Responsive Fixes */
+@media screen and (max-width: 767px) {
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        margin-top: 0.25em !important;
+        text-align: center !important;
+        float: none !important;
+    }
+    
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter {
+        float: none !important;
+        text-align: center !important;
+        margin-bottom: 0.5rem !important;
+    }
+    
+    .dataTables_wrapper .dataTables_filter {
+        margin-top: 0.5rem !important;
+    }
+    
+    table.dataTable thead th,
+    table.dataTable thead td,
+    table.dataTable tbody th,
+    table.dataTable tbody td {
+        padding: 4px 3px !important;
+        font-size: 0.8rem !important;
+    }
+    
+    /* Hide less important columns on mobile */
+    table.dataTable .mobile-hide {
+        display: none !important;
+    }
+    
+    /* Make table horizontally scrollable */
+    .table-responsive {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    
+    .dataTables_wrapper {
+        overflow-x: auto !important;
+    }
+    
+    /* Adjust pagination for mobile */
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        padding: 0.2em 0.4em !important;
+        margin: 0 1px !important;
+        font-size: 0.8rem !important;
+    }
+    
+    /* Stack controls vertically on very small screens */
+    .dataTables_wrapper .row {
+        flex-direction: column !important;
+    }
+    
+    .dataTables_wrapper .col-sm-12.col-md-6 {
+        margin-bottom: 0.5rem !important;
+    }
+}
+
+@media screen and (max-width: 576px) {
+    table.dataTable thead th,
+    table.dataTable thead td,
+    table.dataTable tbody th,
+    table.dataTable tbody td {
+        padding: 3px 2px !important;
+        font-size: 0.75rem !important;
+    }
+    
+    .dataTables_wrapper .dataTables_length select,
+    .dataTables_wrapper .dataTables_filter input {
+        font-size: 0.8rem !important;
+        padding: 2px 3px !important;
+    }
+    
+    .dt-buttons .btn {
+        padding: 0.2rem 0.4rem !important;
+        font-size: 0.75rem !important;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        padding: 0.15em 0.3em !important;
+        font-size: 0.7rem !important;
+    }
+}
+
+/* Force table to be responsive */
+.dataTable {
+    width: 100% !important;
+    table-layout: auto !important;
+}
+
+/* Ensure card containing table is responsive */
+.card .table-responsive {
+    margin: 0 !important;
+    border: none !important;
+}
+
+/* Fix for Bootstrap responsive table wrapper */
+.table-responsive > .dataTable {
+    margin-bottom: 0 !important;
+}
