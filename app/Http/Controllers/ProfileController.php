@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -34,7 +35,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profile.edit')->with('success', 'Profile updated successfully!');
     }
 
     /**
@@ -42,12 +43,11 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $validated = $request->validateWithBag('userDeletion', [
-            'password' => ['required'],
+        $validated = $request->validate([
+            'password' => 'required|string',
         ]);
 
-        // Custom validation for current password
-        if ($request->user()->password !== $validated['password']) {
+        if ($validated['password'] !== $request->user()->password) {
             return back()->withErrors(['password' => 'The password is incorrect.']);
         }
 

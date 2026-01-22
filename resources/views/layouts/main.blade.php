@@ -55,17 +55,16 @@
            <div class="header-actions">
                 <div class="dropdown">
                     <span>{{ auth()->user()->name }}</span>
+                    <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-primary btn-icon action-btn" style="margin-left: 1rem;">
+                        <i class="fas fa-user-cog"></i> Profile
+                    </a>
                     <form method="POST" action="{{ route('logout') }}" style="display: inline;">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-success btn-icon action-btn" style="margin-left: 1rem;">
+                        <button type="submit" class="btn btn-sm btn-success btn-icon action-btn" style="margin-left: 0.5rem;">
                             <i class="fas fa-sign-out-alt"></i> Logout
                         </button>
                     </form>
-                    {{-- <a href="{{ env('MAIN_SITE_URL') }}/dashboard" 
-                    class="btn btn-outline-primary" 
-                    style="margin-left: 0.5rem;">
-                        <i class="fas fa-arrow-left"></i> Back to Main Site
-                    </a> --}}
+                   
                 </div>
             </div>
         </header>

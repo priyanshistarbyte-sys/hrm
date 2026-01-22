@@ -15,9 +15,9 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
-        $validated = $request->validateWithBag('updatePassword', [
-            'current_password' => ['required'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
+        $validated = $request->validate([
+            'current_password' => 'required|string',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
         // Custom validation for current password
@@ -29,6 +29,7 @@ class PasswordController extends Controller
             'password' => $validated['password'],
         ]);
 
-        return back()->with('status', 'password-updated');
+        return back()->with('success', 'Password updated successfully!');
     }
+    
 }
