@@ -70,6 +70,22 @@ class PayslipController extends Controller
                                         </a>
                                     ';
                             }
+                            if (auth()->user()->can('payslip-create')) {
+                                $editUrl = route('payslips.edit', $payslip->id);
+                                $buttons .= '
+                                        <a href="' . $editUrl . '" class="btn btn-sm">
+                                            <i class="fas fa-pen"></i>
+                                        </a>
+                                        ';
+                                $deleteUrl = route('payslips.destroy', $payslip->id);
+                                $buttons .= '
+                                    <button type="button" class="btn tbl-btn action-btn delete-btn"
+                                            data-url="'.$deleteUrl.'"
+                                            data-bs-toggle="tooltip" title="Delete">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    ';
+                            }
                            return $buttons;
                     })
                     ->rawColumns(['employee','monthly_salary','net_salary','status','actions'])
@@ -479,7 +495,7 @@ class PayslipController extends Controller
     public function downloadPdf(Payslip $payslip)
     {
         if (!auth()->user()->can('payslip-download')) {
-            abort(403);
+           return redirect()->back()->with('error', 'Permission Denied!');
         }
 
         $payslip->load('employee');
@@ -508,5 +524,56 @@ class PayslipController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Payslip marked as Paid successfully.');
+    }
+    public function edit(Payslip $payslip)
+    {
+        if (!auth()->user()->can('payslip-create')) {
+            return redirect()->back()->with('error', 'Permission Denied!');
+        }
+        
+        return view('payslip.edit', compact('payslip'));
+    }
+    
+    public function update(Request $request, Payslip $payslip)
+    {
+        if (!auth()->user()->can('payslip-create')) {
+            return redirect()->back()->with('error', 'Permission Denied!');
+        }
+
+        $request->validate([
+            'monthly_salary' => 'required|numeric|min:0',
+            'working_days' => 'required|numeric|min:0',
+            'leave_days' => 'required|numeric|min:0',
+            'leave_hours' => 'required|numeric|min:0',
+        ]);
+
+        $perDaySalary = $request->working_days > 0 ? $request->monthly_salary / $request->working_days : 0;
+        $perHourSalary = $perDaySalary / 8;
+        $deduction = ($request->leave_days * $perDaySalary) + ($request->leave_hours * $perHourSalary);
+        $netSalary = max(0, $request->monthly_salary - $deduction);
+
+        $payslip->update([
+            'monthly_salary' => $request->monthly_salary,
+            'working_days' => $request->working_days,
+            'leave_days' => $request->leave_days,
+            'leave_hours' => $request->leave_hours,
+            'per_day_salary' => round($perDaySalary, 2),
+            'per_hour_salary' => round($perHourSalary, 2),
+            'deduction_amount' => round($deduction, 2),
+            'net_salary' => round($netSalary, 2),
+        ]);
+
+        return redirect()->route('payslips.index')->with('success', 'Payslip updated successfully.');
+    }
+
+    public function destroy(Payslip $payslip)
+    {
+        if (!auth()->user()->can('payslip-create')) {
+            return redirect()->back()->with('error', 'Permission Denied!');
+        }
+
+        $payslip->delete();
+
+        return redirect()->back()->with('success', 'Payslip deleted successfully.');
     }
 }

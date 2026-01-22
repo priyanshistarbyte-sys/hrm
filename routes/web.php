@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->route('login');
 });
+Route::get('users/{id}/login-with-hr', [DashboardController::class, 'loginWithHR'])
+    ->name('hr.login');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -42,6 +44,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/payslips/{payslip}', [PayslipController::class, 'show'])->name('payslips.show');
     Route::get('/payslips/{payslip}/pdf', [PayslipController::class, 'downloadPdf'])->name('payslips.pdf');
     Route::post('/payslips/{payslip}/mark-paid', [PayslipController::class, 'markAsPaid'])->name('payslips.markPaid');
+    Route::get('/payslips/{payslip}/edit', [PayslipController::class, 'edit'])->name('payslips.edit');
+    Route::put('/payslips/{payslip}/update', [PayslipController::class, 'update'])->name('payslips.update');
+    Route::delete('/payslips/{payslip}', [PayslipController::class, 'destroy'])->name('payslips.destroy');
     
     // notifications
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
