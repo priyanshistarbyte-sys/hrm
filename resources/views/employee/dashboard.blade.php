@@ -43,6 +43,22 @@
        
     </div>
     <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Today's Attendance</span>
+            <a href="{{ route('attendance.index') }}" class="btn btn-sm btn-outline-primary">View history</a>
+        </div>
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div><strong>{{ now()->format('l, d M Y') }}</strong><br><span class="text-muted">In: {{ $todayAttendance?->clock_in?->format('h:i A') ?? '--' }} | Out: {{ $todayAttendance?->clock_out?->format('h:i A') ?? '--' }}</span>@if($todayAttendance?->clock_out)<br><span class="text-muted">Counted: {{ $todayAttendance->worked_hours }} hrs</span>@if($todayAttendance->late_minutes)<span class="text-danger"> ({{ $todayAttendance->late_minutes }} min late)</span>@endif @endif</div>
+            @if(!$todayAttendance?->clock_in)
+                <form method="POST" action="{{ route('attendance.clockIn') }}">@csrf<button class="btn btn-success"><i class="fas fa-play me-1"></i> Clock In</button></form>
+            @elseif(!$todayAttendance?->clock_out)
+                <form method="POST" action="{{ route('attendance.clockOut') }}">@csrf<button class="btn btn-danger"><i class="fas fa-stop me-1"></i> Clock Out</button></form>
+            @else
+                <span class="text-success fw-semibold"><i class="fas fa-check-circle me-1"></i> Day complete</span>
+            @endif
+        </div>
+    </div>
+    <div class="card mb-4">
         <div class="card-header">Salary Trend</div>
         <div class="card-body">
             <div id="employeeSalaryChart"></div>
@@ -70,15 +86,18 @@
                             <td>₹ {{ number_format($p->deduction_amount, 2) }}</td>
                             <td>₹ {{ number_format($p->net_salary, 2) }}</td>
                             <td>
-                                <span class="badge {{ $p->status == 'Paid' ? 'bg-success' : 'bg-warning' }}">
-                                    {{ $p->status }}
-                                </span>
+                                @if($p->status == 'Paid')
+                                 <span class="badge bg-secondary">{{ $p->status }}</span>
+                                @else
+                                    <span class="badge bg-warning text-dark">{{ $p->status }}</span>
+                                @endif
                             </td>
                             <td>
                                 <a href="{{ route('payslips.show', $p->id) }}" class="btn btn-sm ms-2">
                                     <i class="fa fa-eye"></i>
                                 </a>
                             </td>
+                            
                         </tr>
                     @endforeach
                 </tbody>

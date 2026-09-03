@@ -7,6 +7,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\AttendanceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -20,6 +21,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard/payroll-chart', [DashboardController::class, 'payrollChartData'])->name('dashboard.payroll.chart');
     Route::get('/dashboard/leaves', [DashboardController::class, 'getLeaves'])->name('dashboard.leaves');
     Route::get('/dashboard/leave/{id}/details', [DashboardController::class, 'getLeaveDetails'])->name('dashboard.leave.details');
+    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::post('/attendance/clock-in', [AttendanceController::class, 'clockIn'])->name('attendance.clockIn');
+    Route::post('/attendance/clock-out', [AttendanceController::class, 'clockOut'])->name('attendance.clockOut');
+    Route::put('/attendance/{attendance}', [AttendanceController::class, 'update'])->name('attendance.update');
     // users
     Route::resource('user', UserController::class);
     // reset password

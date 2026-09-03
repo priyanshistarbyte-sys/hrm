@@ -39,6 +39,14 @@
         </a>
     </div>
     @endcan
+    @can('attendance-manage')
+    <div class="nav-item">
+        <a href="{{ route('attendance.index') }}" class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}">
+            <i class="fas fa-user-clock nav-icon"></i>
+            Attendance
+        </a>
+    </div>
+    @endcan
     @can('notification-manage')
         @if(in_array(auth()->user()->role, ['Employee', 'Admin']))
             <div class="nav-item">

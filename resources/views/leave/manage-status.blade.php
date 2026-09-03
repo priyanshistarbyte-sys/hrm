@@ -22,10 +22,18 @@
                     <th>Leave Reason</th>
                     <td>{{ $leave->reason }}</td>
                 </tr>
-                <tr>
+               <tr>
                     <th>Status</th>
                     <td>
-                        <span class="badge bg-warning">{{ $leave->status }}</span>
+                        @if($leave->status == 'Pending')
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        @elseif($leave->status == 'Approve')
+                            <span class="badge bg-success">Approved</span>
+                        @elseif($leave->status == 'Reject')
+                            <span class="badge bg-danger">Rejected</span>
+                        @else
+                            <span class="badge bg-secondary">{{ $leave->status }}</span>
+                        @endif
                     </td>
                 </tr>
             </table>

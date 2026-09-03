@@ -39,6 +39,7 @@ class RoleSeeder extends Seeder
             'employee-delete',
             'notification-manage',
             'notification-delete',
+            'attendance-manage',
         ]);
 
         $user->syncPermissions([
@@ -51,6 +52,7 @@ class RoleSeeder extends Seeder
             'profile-manage',
             'payslip-show',
             'payslip-download',
+            'attendance-manage',
         ]);
     }
 }

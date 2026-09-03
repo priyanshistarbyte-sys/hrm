@@ -23,19 +23,18 @@
             @endif
 
             {{-- Start Date --}}
-            <div class="col-md-6 mb-3">
+           <div class="col-md-6 mb-3">
                 <label class="form-label">Start Date</label>
-                <input type="date" name="start_date" class="form-control" required>
+                <input type="date" name="start_date" id="start_date"  class="form-control" min="{{ now()->format('Y-m-d') }}" required>
             </div>
 
             {{-- End Date --}}
             <div class="col-md-6 mb-3">
                 <label class="form-label">End Date</label>
-                <input type="date" name="end_date" class="form-control" required>
+                <input type="date" name="end_date"  id="end_date" class="form-control" min="{{ now()->format('Y-m-d') }}" required>
             </div>
 
             {{-- Day Type --}}
-          
             <div class="col-md-6 mb-3">
                 <label class="form-label">Leave Type</label>
 
@@ -105,6 +104,16 @@ fullDayCheckbox.addEventListener('change', function () {
         // Hourly
         dayTypeInput.value = 2;
         hoursField.classList.remove('d-none');
+    }
+});
+</script>
+<script>
+document.getElementById('start_date').addEventListener('change', function () {
+    document.getElementById('end_date').min = this.value;
+
+    // Clear end date if it's before the selected start date
+    if (document.getElementById('end_date').value < this.value) {
+        document.getElementById('end_date').value = '';
     }
 });
 </script>

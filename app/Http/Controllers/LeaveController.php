@@ -128,7 +128,7 @@ class LeaveController extends Controller
                 if(Auth::user()->role == 'Employee')
                 {
                     if ($request->ajax()) {
-                    $query = Leave::where('user_id', Auth::user()->id);
+                    $query = Leave::where('user_id', Auth::user()->id)->orderBy('created_at', 'desc');
                     return DataTables::of($query)
                         ->addIndexColumn()
                         ->editColumn('created_at', function ($leave) {

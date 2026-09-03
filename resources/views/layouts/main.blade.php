@@ -111,6 +111,7 @@
     <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
     
     <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/js/date-input.js') }}"></script>
     <!-- Bootstrap Bundle JS -->
     <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
      <!-- Toastr JS -->

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Employee;
 use App\Models\Leave;
 use App\Models\Payslip;
+use App\Models\Attendance;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
@@ -80,7 +81,11 @@ class DashboardController extends Controller
                 }
 
                 $employees = Employee::where('status', 1)->get();
-                return view('dashboard', compact('employees'));
+                $todayAttendance = Attendance::whereDate('attendance_date', today())
+                    ->whereHas('employee', fn ($query) => $query->where('created_by', Auth::id()))
+                    ->selectRaw("status, count(*) as total")
+                    ->groupBy('status')->pluck('total', 'status');
+                return view('dashboard', compact('employees', 'todayAttendance'));
             }
             elseif(Auth::user()->role == 'Employee')
             {
@@ -104,6 +109,9 @@ class DashboardController extends Controller
                     ->whereMonth('start_date', now()->month)
                     ->count();
 
+                $todayAttendance = Attendance::where('employee_id', $employee->id)
+                    ->whereDate('attendance_date', today())->first();
+
                 // Last 6 months payslips
                 $payslips = Payslip::where('employee_id', $employee->id)
                     ->orderBy('month', 'desc')
@@ -116,6 +124,7 @@ class DashboardController extends Controller
                     'currentPayslip',
                     'payslips',
                     'currentMonthLeaves'
+                    , 'todayAttendance'
                 ));
             }
             else

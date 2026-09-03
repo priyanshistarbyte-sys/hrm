@@ -36,6 +36,7 @@ class PermissionSeeder extends Seeder
             'employee-create',
             'employee-edit',
             'employee-delete',
+            'attendance-manage',
             
         ];
 

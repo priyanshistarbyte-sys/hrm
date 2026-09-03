@@ -5,6 +5,12 @@
 
 <div class="container-fluid">
 
+    <div class="row g-3 mb-3">
+        @foreach(['Present' => 'success', 'Absent' => 'danger', 'Half Day' => 'warning', 'On Leave' => 'info'] as $status => $color)
+            <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted">Today {{ $status }}</div><h3 class="mb-0 text-{{ $color }}">{{ $todayAttendance[$status] ?? 0 }}</h3></div></div></div>
+        @endforeach
+    </div>
+
     {{-- FILTER SECTION --}}
     <div class="card mb-3">
         <div class="card-header d-flex align-items-center">

@@ -16,7 +16,7 @@ class CreateAdminUserSeeder extends Seeder
             ['email' => 'admin@admin.com'],
             [
                 'name' => 'Admin',
-                'password' => 'a',
+                'password' => '123456789',
                 'email_verified_at' => now(),
                 'role' => 'Admin'
             ]

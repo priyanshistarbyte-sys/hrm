@@ -25,13 +25,13 @@
             {{-- Start Date --}}
             <div class="col-md-6 mb-3">
                 <label class="form-label">Start Date</label>
-                <input type="date" name="start_date" class="form-control" value="{{ $leave->start_date }}" required>
+                <input type="date" name="start_date" id="start_date" class="form-control" value="{{ old('start_date', $leave->start_date) }}" min="{{ now()->format('Y-m-d') }}" required>
             </div>
 
             {{-- End Date --}}
             <div class="col-md-6 mb-3">
                 <label class="form-label">End Date</label>
-                <input type="date" name="end_date" class="form-control" value="{{ $leave->end_date }}" required>
+                <input type="date" name="end_date" id="end_date" class="form-control" value="{{ old('end_date', $leave->end_date) }}" min="{{ old('start_date', $leave->start_date) }}" required>
             </div>
 
             {{-- Leave Type --}}
@@ -93,4 +93,16 @@ fullDayCheckbox.addEventListener('change', function () {
         hoursField.classList.remove('d-none');
     }
 });
+</script>
+<script>
+    const startDate = document.getElementById('start_date');
+    const endDate = document.getElementById('end_date');
+
+    startDate.addEventListener('change', function () {
+        endDate.min = this.value;
+
+        if (endDate.value && endDate.value < this.value) {
+            endDate.value = '';
+        }
+    });
 </script>
