@@ -11,6 +11,9 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
+use App\Mail\PayslipGeneratedMail;
 use Yajra\DataTables\Facades\DataTables;
 
 class PayslipController extends Controller
@@ -91,7 +94,15 @@ class PayslipController extends Controller
                     ->rawColumns(['employee','monthly_salary','net_salary','status','actions'])
                     ->make(true);
                 }
-                 return view('payslip.index');
+                 $employees = Employee::where('status', 1)->orderBy('name')->get();
+
+                 // Restore last preview (selection + rows) so a page refresh keeps the state
+                 $preview     = session('payslip_preview');
+                 $previewData = $preview['data'] ?? [];
+                 $month       = $preview['month'] ?? null;
+                 $employeeId  = $preview['employee_id'] ?? null;
+
+                 return view('payslip.index', compact('employees', 'previewData', 'month', 'employeeId'));
             }else
             {
                 if(Auth::user()->role == 'Employee')
@@ -166,13 +177,21 @@ class PayslipController extends Controller
 
         $request->validate([
             'month' => 'required|date_format:Y-m',
+            'employee_id' => 'nullable|exists:employees,id',
         ]);
 
         $month = $request->month;
-        
+        $employeeId = $request->employee_id;
 
-        // Prevent duplicate
-        if (Payslip::where('month', $month)->exists()) {
+        // Employees that already have a payslip for this month
+        $existingEmployeeIds = Payslip::where('month', $month)->pluck('employee_id')->all();
+
+        // Prevent duplicate (per-employee aware)
+        if ($employeeId) {
+            if (in_array($employeeId, $existingEmployeeIds)) {
+                return redirect()->back()->with('error', 'Payslip for this employee already exists for the selected month.');
+            }
+        } elseif (!empty($existingEmployeeIds) && Employee::where('status', 1)->whereNotIn('id', $existingEmployeeIds)->doesntExist()) {
             return redirect()->back()->with('error', 'Payslips for this month already exist.');
         }
 
@@ -213,7 +232,16 @@ class PayslipController extends Controller
         | STEP 2: EMPLOYEE LOOP
         |--------------------------------------------------------------------------
         */
-        $employees = Employee::where('status', 1)->get();
+        $employeesQuery = Employee::where('status', 1);
+
+        if ($employeeId) {
+            $employeesQuery->where('id', $employeeId);
+        } else {
+            // Skip employees who already have a payslip for this month
+            $employeesQuery->whereNotIn('id', $existingEmployeeIds);
+        }
+
+        $employees = $employeesQuery->get();
         if ($employees->isEmpty()) {
             return redirect()->back()->with('error', 'No Employees Found!');
         }
@@ -306,11 +334,27 @@ class PayslipController extends Controller
             ];
         }
 
-        $payslips = Payslip::with('employee')->orderBy('month', 'desc')->get();
+        // Store the preview (selection + computed rows) in the session, then redirect (PRG).
+        // This lets the user refresh the page without re-submitting the form and keeps
+        // the selected month/employee and the preview rows intact.
+        session([
+            'payslip_preview' => [
+                'month'       => $month,
+                'employee_id' => $employeeId,
+                'data'        => $previewData,
+            ],
+        ]);
 
-        return view('payslip.index', compact('previewData', 'month', 'payslips'));
+        return redirect()->route('payslips.index');
     }
 
+
+    public function clearPreview()
+    {
+        session()->forget('payslip_preview');
+
+        return redirect()->route('payslips.index');
+    }
 
     public function storeMonthlyPayslips(Request $request)
     {
@@ -322,11 +366,25 @@ class PayslipController extends Controller
         $startOfMonth = Carbon::createFromFormat('Y-m-d', $month . '-01')->startOfDay();
         $totalDays   = $startOfMonth->daysInMonth;
         
-        DB::transaction(function () use ($request, $totalDays) {
+        $createdPayslips = [];
+
+        DB::transaction(function () use ($request, $totalDays, &$createdPayslips) {
             foreach ($request->rows as $row) {
                 $employee = Employee::find($row['employee_id']);
+                if (!$employee) {
+                    continue;
+                }
+
+                // Skip if a payslip for this employee/month already exists
+                $alreadyExists = Payslip::where('month', $request->month)
+                    ->where('employee_id', $row['employee_id'])
+                    ->exists();
+                if ($alreadyExists) {
+                    continue;
+                }
+
                 $user_id = $employee->user_id;
-                Payslip::create([
+                $payslip = Payslip::create([
                     'user_id'          => $user_id,
                     'employee_id'      => $row['employee_id'],
                     'month'            => $request->month,
@@ -344,13 +402,49 @@ class PayslipController extends Controller
                     'created_by'       => Auth::user()->id,
 
                 ]);
+
+                $createdPayslips[] = $payslip;
             }
         });
+
+        // Preview consumed – clear the stored selection/rows.
+        session()->forget('payslip_preview');
+
+        // Notify each employee by email (after commit so failures don't roll back data).
+        // Space the sends ~1s apart to stay within Mailtrap's sandbox rate limit
+        // (free plan rejects more than ~1 email/second with a 550 error).
+        foreach (array_values($createdPayslips) as $index => $payslip) {
+            if ($index > 0) {
+                sleep(1);
+            }
+            $this->sendPayslipEmail($payslip);
+        }
 
         return redirect()->route('payslips.index')->with('success', 'Payslips saved successfully.');
     }
 
-    
+    /**
+     * Email a generated payslip to the employee. Failures are logged, never thrown,
+     * so a mail issue can't break payslip generation.
+     */
+    private function sendPayslipEmail(Payslip $payslip): void
+    {
+        try {
+            $payslip->loadMissing('employee.user');
+
+            $email = $payslip->employee->user->email
+                ?? $payslip->employee->email
+                ?? null;
+
+            if ($email) {
+                Mail::to($email)->send(new PayslipGeneratedMail($payslip));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Payslip email failed for payslip ' . $payslip->id . ': ' . $e->getMessage());
+        }
+    }
+
+
     public function generateMonthlyPayslips(Request $request)
     {
        

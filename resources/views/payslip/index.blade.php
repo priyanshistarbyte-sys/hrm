@@ -16,7 +16,20 @@
                 <div class="row align-items-end">
                     <div class="col-md-4 mb-3">
                         <label class="form-label">Select Month</label>
-                        <input type="month" name="month" class="form-control" required>
+                        <input type="month" name="month" class="form-control"
+                            value="{{ $month ?? '' }}" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Select Employee <small class="text-muted">(optional)</small></label>
+                        <select name="employee_id" class="form-control">
+                            <option value="">All Employees</option>
+                            @foreach(($employees ?? []) as $employee)
+                                <option value="{{ $employee->id }}"
+                                    {{ (isset($employeeId) && $employeeId == $employee->id) ? 'selected' : '' }}>
+                                    {{ $employee->name }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="col-md-4 mb-3">
                         <button class="btn btn-primary">
@@ -81,6 +94,13 @@
 
                 <button class="btn btn-success mt-3">
                     <i class="fas fa-save"></i> Generate Payslips
+                </button>
+            </form>
+
+            <form action="{{ route('payslips.clearPreview') }}" method="POST" class="d-inline">
+                @csrf
+                <button type="submit" class="btn btn-success mt-3">
+                    <i class="fas fa-times"></i> Clear Preview
                 </button>
             </form>
         </div>

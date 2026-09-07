@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
+use App\Mail\LeaveStatusMail;
 use Yajra\DataTables\Facades\DataTables;
 
 class LeaveController extends Controller
@@ -391,6 +394,18 @@ class LeaveController extends Controller
                 'message' => $message,
                 'type' => $request->status === 'Approve' ? 'success' : 'warning'
             ]);
+
+            // Email the employee about the decision (never break the flow on mail failure).
+            try {
+                $leave->loadMissing('employee');
+                $email = $leave->employee->email ?? null;
+
+                if ($email) {
+                    Mail::to($email)->send(new LeaveStatusMail($leave));
+                }
+            } catch (\Throwable $e) {
+                Log::error('Leave status email failed for leave ' . $leave->id . ': ' . $e->getMessage());
+            }
         }
 
         return response()->json([

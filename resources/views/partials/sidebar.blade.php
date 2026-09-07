@@ -47,6 +47,14 @@
         </a>
     </div>
     @endcan
+    @if(auth()->user()->role === 'Admin')
+    <div class="nav-item">
+        <a href="{{ route('holiday.index') }}" class="nav-link {{ request()->routeIs('holiday.*') ? 'active' : '' }}">
+            <i class="fas fa-calendar-day nav-icon"></i>
+            Holidays
+        </a>
+    </div>
+    @endif
     @can('notification-manage')
         @if(in_array(auth()->user()->role, ['Employee', 'Admin']))
             <div class="nav-item">

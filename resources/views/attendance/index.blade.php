@@ -38,43 +38,77 @@
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-header">My Attendance History</div>
-            <div class="card-body table-responsive">
-                <table class="table table-bordered align-middle mb-0">
-                    <thead class="table-light"><tr><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Counted Time</th><th>Status</th><th>Notes</th></tr></thead>
-                    <tbody>
-                    @forelse($attendances as $attendance)
-                        <tr>
-                            <td>{{ $attendance->attendance_date->format('d M Y') }}</td>
-                            <td>{{ $attendance->clock_in?->format('h:i A') ?? '--' }}</td>
-                            <td>{{ $attendance->clock_out?->format('h:i A') ?? '--' }}</td>
-                            <td>{{ $attendance->clock_out ? $attendance->worked_hours . ' hrs' : '--' }}@if($attendance->late_minutes)<small class="d-block text-danger">{{ $attendance->late_minutes }} min late</small>@endif</td>
-                            <td><span class="badge bg-{{ $attendance->status === 'Present' ? 'success' : 'secondary' }}">{{ $attendance->status }}</span></td>
-                            <td>{{ $attendance->notes ?: '--' }}</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="text-center text-muted">No attendance records yet.</td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
-                <div class="mt-3">{{ $attendances->links() }}</div>
+        <div class="card mb-3">
+            <div class="card-header">Attendance Filters</div>
+            <div class="card-body">
+                <form class="row g-3 align-items-end" method="GET" action="{{ route('attendance.index') }}">
+                    <div class="col-md-3">
+                        <label class="form-label">Month</label>
+                        <select name="month" class="form-select">
+                            @for($mo = 1; $mo <= 12; $mo++)
+                                <option value="{{ $mo }}" @selected($month == $mo)>{{ date('F', mktime(0, 0, 0, $mo, 1)) }}</option>
+                            @endfor
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Year</label>
+                        <select name="year" class="form-select">
+                            @foreach($years as $y)
+                                <option value="{{ $y }}" @selected($year == $y)>{{ $y }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-primary"><i class="fas fa-check me-1"></i> Apply</button>
+                        <a href="{{ route('attendance.index') }}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
             </div>
         </div>
+
+        @include('attendance.partials.grid')
     @else
         <div class="card mb-3">
             <div class="card-header">Attendance Filters</div>
             <div class="card-body">
-                <form class="row g-3 align-items-end">
-                    <div class="col-md-3"><label class="form-label">Date</label><input type="date" name="date" value="{{ request('date') }}" class="form-control"></div>
-                    <div class="col-md-3"><label class="form-label">Employee</label><select name="employee_id" class="form-select"><option value="">All Employees</option>@foreach($employees as $employee)<option value="{{ $employee->id }}" @selected(request('employee_id') == $employee->id)>{{ $employee->name }}</option>@endforeach</select></div>
-                    <div class="col-md-3"><label class="form-label">Status</label><select name="status" class="form-select"><option value="">All Statuses</option>@foreach(['Present', 'Absent', 'Half Day', 'On Leave'] as $status)<option @selected(request('status') === $status)>{{ $status }}</option>@endforeach</select></div>
-                    <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary"><i class="fas fa-filter me-1"></i> Filter</button><a href="{{ route('attendance.index') }}" class="btn btn-outline-secondary">Reset</a></div>
+                <form class="row g-3 align-items-end" method="GET" action="{{ route('attendance.index') }}">
+                    <div class="col-md-3">
+                        <label class="form-label">Employee</label>
+                        <select name="employee_id" class="form-select">
+                            <option value="">All Employees</option>
+                            @foreach($employees as $employee)
+                                <option value="{{ $employee->id }}" @selected(request('employee_id') == $employee->id)>{{ $employee->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Month</label>
+                        <select name="month" class="form-select">
+                            @for($mo = 1; $mo <= 12; $mo++)
+                                <option value="{{ $mo }}" @selected($month == $mo)>{{ date('F', mktime(0, 0, 0, $mo, 1)) }}</option>
+                            @endfor
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Year</label>
+                        <select name="year" class="form-select">
+                            @foreach($years as $y)
+                                <option value="{{ $y }}" @selected($year == $y)>{{ $y }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-primary"><i class="fas fa-check me-1"></i> Apply</button>
+                        <a href="{{ route('attendance.index') }}" class="btn btn-outline-secondary">Clear</a>
+                    </div>
                 </form>
             </div>
         </div>
-        <div class="card">
-            <div class="card-header">Employee Attendance</div>
+
+        @include('attendance.partials.grid')
+
+        {{-- <div class="card mt-3">
+            <div class="card-header">Records &amp; Corrections @if(empty(request('date')) && $selectedMonth)<small class="text-muted">– {{ \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth)->format('F Y') }}</small>@endif</div>
             <div class="card-body table-responsive">
                 <table class="table table-bordered align-middle mb-0">
                     <thead class="table-light"><tr><th>Employee</th><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Counted Time</th><th>Status</th><th>Admin Correction</th></tr></thead>
@@ -102,7 +136,7 @@
                 </table>
                 <div class="mt-3">{{ $attendances->links() }}</div>
             </div>
-        </div>
+        </div> --}}
     @endif
 </div>
 @endsection
