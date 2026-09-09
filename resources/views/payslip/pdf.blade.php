@@ -156,8 +156,8 @@
     <!-- HEADER -->
     <div class="header">
         <div class="company">
-            <img src="{{ public_path('assets/images/logo.jpg') }}" class="logo">
-            <p>Digital Velly, 2046, Silver Business Point, VIP Cir, Mota Varachha</p>
+            <img src="{{ public_path('assets/images/vtbit-logo.jpg') }}" class="logo">
+            <p>Digital Velly, 2044-45, Silver Business Point, VIP Cir, Mota Varachha</p>
             <p> Surat, Gujarat 394105</p>
         </div>
 
